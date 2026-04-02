@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Мои заметки</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        #noteInput { width: 300px; padding: 8px; }
+        button { padding: 8px 16px; margin-left: 10px; }
+        .note { margin: 10px 0; padding: 10px; background: #f0f0f0; border-radius: 5px; }
+        .delete-btn { color: red; cursor: pointer; float: right; }
+    </style>
+</head>
+<body>
+    <h1>📝 Мои заметки</h1>
+    <input type="text" id="noteInput" placeholder="Введите заметку...">
+    <button onclick="addNote()">➕ Добавить</button>
+    <h3>Список заметок:</h3>
+    <div id="notesList"></div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        
+        async function loadNotes() {
+            const res = await fetch(`${API_URL}/notes`);
+            const notes = await res.json();
+            const container = document.getElementById('notesList');
+            container.innerHTML = '';
+            notes.forEach(note => {
+                container.innerHTML += `
+                    <div class="note">
+                        ${note.text}
+                        <span class="delete-btn" onclick="deleteNote(${note.id})">🗑️</span>
+                    </div>
+                `;
+            });
+        }
+
+        async function addNote() {
+            const input = document.getElementById('noteInput');
+            const text = input.value.trim();
+            if (!text) return;
+            
+            await fetch(`${API_URL}/notes`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text })
+            });
+            input.value = '';
+            loadNotes();
+        }
+
+        async function deleteNote(id) {
+            await fetch(`${API_URL}/notes/${id}`, { method: 'DELETE' });
+            loadNotes();
+        }
+
+        loadNotes();
+    </script>
+</body>
+</html>
